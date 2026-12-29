@@ -9,6 +9,7 @@ export function createRenderer(canvas) {
   const drawer = new DrawingUtils(ctx);
 
   return {
+    ctx,
     clear() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
     },
