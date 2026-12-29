@@ -41,3 +41,8 @@ button {
 }
 
 button:disabled { opacity: 0.5; cursor: wait; }
+
+#muteBtn { background: transparent; border: 2px solid #ffc145; }
+.howto { list-style: none; padding: 0; line-height: 1.8; }
+.safety { border: 2px dashed #d7263d; border-radius: 12px; padding: 12px; }
+.privacy { font-size: 0.85rem; opacity: 0.8; }

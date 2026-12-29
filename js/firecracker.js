@@ -1,15 +1,13 @@
-// Firecrackers only: hold, throw, fly and go boom.
+// Firecrackers only: hold, throw, fly and report where they explode.
 const GRAVITY = 900;   // pixels per second, per second
 const THROW_POWER = 1.3;
 const FUSE = 0.9;      // seconds from release to boom
-const BOOM_TIME = 0.4; // seconds the flash stays
 const MEMORY = 150;    // ms of hand movement used to measure the throw
 const GRACE = 150;     // ms a hand may vanish before we let go
 
 export function createFirecrackers() {
   const held = {};  // side -> recent positions of that pinch
   let flying = [];
-  let booms = [];
 
   function release(side) {
     const path = held[side];
@@ -48,9 +46,9 @@ export function createFirecrackers() {
       }
     },
 
+    // Returns the spots where firecrackers exploded this frame
     update(dt, width, height) {
-      booms.forEach((b) => (b.age += dt));
-      booms = booms.filter((b) => b.age < BOOM_TIME);
+      const booms = [];
 
       flying = flying.filter((f) => {
         f.vy += GRAVITY * dt;
@@ -64,24 +62,16 @@ export function createFirecrackers() {
         booms.push({
           x: Math.min(Math.max(f.x, 0), width),
           y: Math.min(Math.max(f.y, 0), height),
-          age: 0,
         });
         return false;
       });
+
+      return booms;
     },
 
     draw(ctx) {
       Object.values(held).forEach((path) => drawCracker(ctx, path.at(-1).x, path.at(-1).y));
       flying.forEach((f) => drawCracker(ctx, f.x, f.y));
-
-      // Simple flash for now; step 5 turns this into fireworks
-      booms.forEach((b) => {
-        ctx.strokeStyle = `rgba(255, 193, 69, ${1 - b.age / BOOM_TIME})`;
-        ctx.lineWidth = 8;
-        ctx.beginPath();
-        ctx.arc(b.x, b.y, 20 + b.age * 250, 0, Math.PI * 2);
-        ctx.stroke();
-      });
     },
   };
 }

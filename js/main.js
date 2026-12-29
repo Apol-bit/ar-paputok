@@ -4,6 +4,8 @@ import { createTracker } from "./tracker.js";
 import { createRenderer } from "./draw.js";
 import { createGestureDetector } from "./gestures.js";
 import { createFirecrackers } from "./firecracker.js";
+import { createFireworks } from "./fireworks.js";
+import { createSound } from "./sound.js";
 
 const video = document.getElementById("video");
 const canvas = document.getElementById("canvas");
@@ -16,6 +18,11 @@ const renderer = createRenderer(canvas);
 const detectors = { Left: createGestureDetector(), Right: createGestureDetector() };
 const LABELS = { pinch: "Pinch", palm: "Open palm", none: "detected" };
 const firecrackers = createFirecrackers();
+const fireworks = createFireworks();
+const sound = createSound();
+const muteBtn = document.getElementById("muteBtn");
+const PALM_DELAY = 400; // ms, so opening your hand to throw doesn't start a fountain
+const palmSince = {};
 let tracker;
 let lastTime = performance.now();
 
@@ -33,6 +40,7 @@ async function init() {
 
 async function start() {
   startBtn.disabled = true;
+  sound.unlock();
   try {
     await startCamera(video);
   } catch (err) {
@@ -66,21 +74,44 @@ function loop() {
   hands.forEach(({ points }) => renderer.hand(points));
 
   const messages = [];
+  let fountainOn = false;
   for (const [side, detect] of Object.entries(detectors)) {
     const hand = hands.find((h) => h.side === side);
     // Passing undefined resets the detector when that hand leaves
     const gesture = detect(hand?.points, canvas.width, canvas.height);
     const pinch = gesture === "pinch" ? pinchPoint(hand.points) : null;
     firecrackers.hold(side, pinch, Boolean(hand), now);
+
+    if (gesture === "palm") {
+      palmSince[side] ??= now;
+      if (now - palmSince[side] > PALM_DELAY) {
+        fountainOn = true;
+        const palm = hand.points[9]; // base of the middle finger
+        fireworks.spray(palm.x * canvas.width, palm.y * canvas.height, dt);
+      }
+    } else {
+      delete palmSince[side];
+    }
+
     if (hand) messages.push(`${side} hand: ${LABELS[gesture]}`);
   }
   statusText.textContent = messages.join(" | ") || "Show your hands to the camera";
 
-  firecrackers.update(dt, canvas.width, canvas.height);
+  const booms = firecrackers.update(dt, canvas.width, canvas.height);
+  booms.forEach(({ x, y }) => {
+    fireworks.burst(x, y);
+    sound.boom();
+  });
+  sound.fizz(fountainOn);
+  fireworks.update(dt);
   firecrackers.draw(renderer.ctx);
+  fireworks.draw(renderer.ctx);
 
   requestAnimationFrame(loop);
 }
 
 startBtn.addEventListener("click", start);
+muteBtn.addEventListener("click", () => {
+  muteBtn.textContent = sound.toggleMute() ? "Sound: off" : "Sound: on";
+});
 init();
