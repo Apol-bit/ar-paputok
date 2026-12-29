@@ -1,14 +1,7 @@
-# System files
 .DS_Store
 Thumbs.db
 desktop.ini
-
-# Editor settings
 .vscode/
-
-# Secrets and installed packages (in case we add them later)
 .env
 node_modules/
-
-# Logs
 *.log
