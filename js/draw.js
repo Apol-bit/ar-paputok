@@ -18,7 +18,7 @@ export function createRenderer(canvas) {
     hand(points) {
       if (!SHOW_SKELETON) {
         // Just mark the two fingers used for pinching
-        drawer.drawLandmarks([points[4], points[8]], { color: "#ffc145", radius: 3 });
+        drawer.drawLandmarks([points[4], points[8]], { color: "#ffc145", radius: 5 });
         return;
       }
       drawer.drawConnectors(points, HandLandmarker.HAND_CONNECTIONS, { color: "#ffc145", lineWidth: 3 });

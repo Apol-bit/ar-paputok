@@ -49,9 +49,6 @@ async function start() {
     statusText.textContent = "Camera didn't start. Allow camera access and close other apps using it.";
     return;
   }
-  canvas.width = video.videoWidth;
-  canvas.height = video.videoHeight;
-  stage.style.aspectRatio = `${video.videoWidth} / ${video.videoHeight}`;
   startBtn.hidden = true;
   loop();
 }
@@ -64,7 +61,23 @@ function pinchPoint(points) {
   };
 }
 
+// Phones may report the camera size late, or change it when rotated
+function fitStage() {
+  const { videoWidth: width, videoHeight: height } = video;
+  if (canvas.width === width && canvas.height === height) return;
+  canvas.width = width;
+  canvas.height = height;
+  stage.style.aspectRatio = `${width} / ${height}`;
+}
+
 function loop() {
+  // Wait until the camera has a real picture
+  if (!video.videoWidth) {
+    requestAnimationFrame(loop);
+    return;
+  }
+  fitStage();
+
   const now = performance.now();
   const dt = Math.min((now - lastTime) / 1000, 0.05); // seconds since last frame
   lastTime = now;
