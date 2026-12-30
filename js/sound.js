@@ -30,12 +30,12 @@ export function createSound() {
     boom() {
       if (!audio || muted) return;
       const gain = audio.createGain();
-      gain.gain.setValueAtTime(0.8, audio.currentTime);
+      gain.gain.setValueAtTime(1.5, audio.currentTime);
       gain.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + 0.7);
       playNoise("lowpass", 900, gain);
     },
     fizz(on) {
-      if (fizzGain) fizzGain.gain.value = on && !muted ? 0.08 : 0;
+      if (fizzGain) fizzGain.gain.value = on && !muted ? 0.15 : 0;
     },
     toggleMute() {
       muted = !muted;
