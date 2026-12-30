@@ -25,6 +25,10 @@ export function createFirecrackers() {
   }
 
   function drawCracker(ctx, x, y) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(1.3, 1.3); // size of the paputok
+    ctx.translate(-x, -y);
     ctx.fillStyle = "#d7263d";
     ctx.fillRect(x - 7, y - 18, 14, 36);
     ctx.fillStyle = "#ffc145";
@@ -32,6 +36,7 @@ export function createFirecrackers() {
     ctx.beginPath(); // spark on the fuse
     ctx.arc(x, y - 23, 3 + Math.random() * 3, 0, Math.PI * 2);
     ctx.fill();
+    ctx.restore();
   }
 
   return {
