@@ -46,3 +46,6 @@ button:disabled { opacity: 0.5; cursor: wait; }
 .howto { list-style: none; padding: 0; line-height: 1.8; }
 .safety { border: 2px dashed #d7263d; border-radius: 12px; padding: 12px; }
 .privacy { font-size: 0.85rem; opacity: 0.8; }
+
+footer { margin-top: 24px; font-size: 0.85rem; }
+footer a { color: #ffc145; font-weight: 700; }
