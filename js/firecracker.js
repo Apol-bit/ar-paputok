@@ -1,7 +1,7 @@
 // Firecrackers only: hold, throw, fly and report where they explode.
 const GRAVITY = 900;   // pixels per second, per second
 const THROW_POWER = 1.3;
-const FUSE = 0.9;      // seconds from release to boom
+const FUSE = 0.5;      // seconds from release to boom
 const MEMORY = 150;    // ms of hand movement used to measure the throw
 const GRACE = 150;     // ms a hand may vanish before we let go
 
